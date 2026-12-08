@@ -1248,3 +1248,50 @@ footer {
     letter-spacing: 1px;
     cursor: pointer;
 }
+/* SPACE TECH - CONTACT SECTION */
+
+.contact {
+    padding: 120px 8%;
+    text-align: center;
+}
+
+.contact h2 {
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    margin: 10px 0 20px;
+}
+
+.contact h2 span {
+    color: #d4af37;
+}
+
+.contact-text {
+    max-width: 520px;
+    margin: 0 auto 40px;
+    opacity: 0.8;
+    line-height: 1.8;
+}
+
+.contact-links {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.contact-btn {
+    padding: 16px 36px;
+    border: 1px solid #d4af37;
+    border-radius: 50px;
+    color: #d4af37;
+    text-decoration: none;
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+    transition: all 0.3s ease;
+}
+
+.contact-btn:hover {
+    background: #d4af37;
+    color: #000;
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
+    transform: translateY(-3px);
+}
