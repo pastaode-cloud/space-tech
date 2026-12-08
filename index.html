@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACE TECH | Beyond Imagination</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <canvas id="particle-canvas"></canvas>
+
+    <header>
+        <h2 class="logo">SPACE<span>TECH</span></h2>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#products">Products</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <button class="menu-btn">Explore</button>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="subtitle">THE FUTURE STARTS HERE</p>
+
+                <h1>BEYOND<br><span>IMAGINATION</span></h1>
+
+                <p class="description">
+                    We transform creative ideas into extraordinary
+                    products through technology and innovation.
+                </p>
+
+                <a href="#products" class="explore-btn">
+                    DISCOVER OUR WORLD →
+                </a>
+            </div>
+
+            <div class="hero-glow"></div>
+        </section>
+
+<section class="about" id="about">
+
+    <div class="about-content">
+
+        <p class="section-tag">WHO WE ARE</p>
+
+        <h2>INNOVATION HAS<br>
+            <span>NO LIMITS.</span>
+        </h2>
+
+        <p>
+            SPACE TECH is a creative technology project
+            built to transform imagination into reality.
+            We combine design, technology and innovation
+            to create something extraordinary.
+        </p>
+
+        <a href="#contact" class="explore-btn">
+            DISCOVER OUR VISION →
+        </a>
+
+    </div>
+
+    <div class="about-visual">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="orbit-core">ST</div>
+    </div>
+
+</section>
+
+
+     
+<section class="products" id="products">
+
+    <div class="products-heading">
+        <p>OUR UNIVERSE</p>
+        <h2>CREATE WITHOUT LIMITS</h2>
+        <span>Discover a new dimension of creativity.</span>
+    </div>
+
+    <div class="product-grid">
+
+        <div class="product-card">
+            <div class="card-number">01 / COLLECTION</div>
+            <div class="product-icon">
+    <div class="crystal"></div>
+</div>
+            <h3>DESIGN</h3>
+            <p>Where imagination becomes reality.</p>
+            <a href="#" class="product-open" data-product="design">
+    EXPLORE ↗
+</a>
+        </div>
+
+        <div class="product-card">
+            <div class="card-number">02 / COLLECTION</div>
+            
+<div class="product-icon">
+    <div class="energy-ring"></div>
+</div>
+
+            <h3>TECHNOLOGY</h3>
+            <p>Innovation beyond ordinary limits.</p>
+            <a href="#" class="product-open" data-product="technology">
+    EXPLORE ↗
+</a>
+        </div>
+
+        <div class="product-card">
+            <div class="card-number">03 / COLLECTION</div>
+            
+<div class="product-icon">
+    <div class="energy-cube">
+        <div class="cube-face front"></div>
+        <div class="cube-face back"></div>
+        <div class="cube-face right"></div>
+        <div class="cube-face left"></div>
+        <div class="cube-face top"></div>
+        <div class="cube-face bottom"></div>
+    </div>
+</div>
+
+            <h3>CREATION</h3>
+            <p>Turning bold ideas into objects.</p>
+            <a href="#" class="product-open" data-product="creation">
+    EXPLORE ↗
+</a>
+        </div>
+
+    </div>
+
+</section>
+
+    </main>
+
+    <footer id="contact">
+        SPACE TECH © 2026 — BEYOND LIMITS
+    </footer>
+
+<!-- SPACE TECH - PRODUCT MODAL -->
+
+<div class="product-modal" id="productModal">
+
+    <div class="modal-box">
+
+        <button class="modal-close" id="modalClose">×</button>
+
+        <p class="modal-tag">SPACE TECH / COLLECTION</p>
+
+        <div class="modal-icon" id="modalIcon">✧</div>
+
+        <h2 id="modalTitle">PRODUCT TITLE</h2>
+
+        <p id="modalDescription">
+            Discover something beyond imagination.
+        </p>
+
+        <div class="modal-line"></div>
+
+        <p class="modal-status">AVAILABLE FOR CUSTOM DESIGN</p>
+
+        <a href="#contact" class="modal-action">
+            REQUEST DETAILS ↗
+        </a>
+
+    </div>
+
+</div>
+
+<!-- SPACE TECH - REQUEST FORM -->
+
+<div class="request-modal" id="requestModal">
+
+    <div class="request-box">
+
+        <button class="request-close" id="requestClose">×</button>
+
+        <p class="request-tag">SPACE TECH / CUSTOM REQUEST</p>
+
+        <h2>LET'S CREATE<br><span>YOUR IDEA.</span></h2>
+
+        <p class="request-description">
+            Tell us what you imagine. Let's make it real.
+        </p>
+
+        <form id="requestForm">
+
+            <label for="customerName">YOUR NAME</label>
+            <input
+                type="text"
+                id="customerName"
+                placeholder="Enter your name"
+                required
+            >
+
+            <label for="customerContact">CONTACT INFORMATION</label>
+            <input
+                type="text"
+                id="customerContact"
+                placeholder="Email or phone number"
+                required
+            >
+
+            <label for="requestType">REQUEST CATEGORY</label>
+            <select id="requestType" required>
+                <option value="">Choose a category</option>
+                <option value="Design">Design</option>
+                <option value="Technology">Technology</option>
+                <option value="Creation">Creation</option>
+                <option value="Custom Project">Custom Project</option>
+            </select>
+
+            <label for="ideaDescription">DESCRIBE YOUR IDEA</label>
+            <textarea
+                id="ideaDescription"
+                placeholder="Describe what you want us to create..."
+                rows="4"
+                required
+            ></textarea>
+
+            <button type="submit" class="request-submit">
+                SUBMIT REQUEST ↗
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- REQUEST SUCCESS MESSAGE -->
+
+<div class="success-modal" id="successModal">
+    <div class="success-box">
+        <div class="success-icon">✓</div>
+
+        <p class="success-tag">SPACE TECH / SUCCESS</p>
+
+        <h2>REQUEST<br><span>RECEIVED!</span></h2>
+
+        <p>
+            Your request has been recorded successfully.
+            Thank you for choosing SPACE TECH.
+        </p>
+
+        <button id="successClose">
+            CONTINUE EXPLORING
+        </button>
+    </div>
+</div>
+
+    <!-- JavaScript -->
+    <script src="js/script.js"></script>
+</body>
+</html>
