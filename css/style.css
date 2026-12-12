@@ -1545,4 +1545,40 @@ footer {
     .process-steps::before {
         display: none;
     }
+}/* SPACE TECH - PRODUCT PRICE */
+
+.work-price {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    color: #ffe6a0;
+    letter-spacing: 2px;
+    margin: -8px 0 18px;
+    text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+/* SPACE TECH - PHOTO SLIDESHOW */
+
+.work-photo .slide {
+    position: absolute;
+    inset: 0;
+}
+
+.slide-a {
+    animation: slideFadeA 7s ease-in-out infinite;
+}
+
+.slide-b {
+    animation: slideFadeB 7s ease-in-out infinite;
+}
+
+@keyframes slideFadeA {
+    0%, 42%   { opacity: 1; }
+    55%, 92%  { opacity: 0; }
+    100%      { opacity: 1; }
+}
+
+@keyframes slideFadeB {
+    0%, 42%   { opacity: 0; }
+    55%, 92%  { opacity: 1; }
+    100%      { opacity: 0; }
 }
