@@ -1,452 +1,652 @@
+/* =========================================================
+   SPACE TECH — Main JavaScript
+   (المنتجات بملف products.js والنصوص بملف i18n.js)
+   ========================================================= */
 
-// SPACE TECH - Main JavaScript
+(function () {
+    "use strict";
 
-console.log("SPACE TECH is online!");
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-const exploreButton = document.querySelector(".menu-btn");
+    const storage = {
+        get(key, fallback) {
+            try {
+                const v = localStorage.getItem(key);
+                return v === null ? fallback : JSON.parse(v);
+            } catch (e) { return fallback; }
+        },
+        set(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+        }
+    };
 
-exploreButton.addEventListener("click", function () {
-    document.querySelector("#products").scrollIntoView({
-        behavior: "smooth"
+    /* ---------------------------------------------------------
+       LANGUAGE (عربي / English)
+       --------------------------------------------------------- */
+
+    const urlLang = new URLSearchParams(location.search).get("lang");
+    let lang = (urlLang === "en" || urlLang === "ar") ? urlLang : storage.get("st-lang", "ar");
+    if (!TRANSLATIONS[lang]) lang = "ar";
+
+    function t(key) {
+        return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.ar[key] || key;
+    }
+
+    function applyLanguage() {
+        const html = document.documentElement;
+        html.lang = lang;
+        html.dir = lang === "ar" ? "rtl" : "ltr";
+        document.title = t("meta.title");
+
+        $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+        $$("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+        $$("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+        $$("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+
+        renderFilters();
+        renderProducts();
+        renderCart();
+        updateWhatsAppLinks();
+        if (currentProduct) fillProductModal();
+    }
+
+    $("#langBtn").addEventListener("click", () => {
+        lang = lang === "ar" ? "en" : "ar";
+        storage.set("st-lang", lang);
+        applyLanguage();
     });
-});
 
-// SPACE TECH - SCROLL REVEAL SYSTEM
+    /* ---------------------------------------------------------
+       HELPERS
+       --------------------------------------------------------- */
 
-const revealElements = document.querySelectorAll(
-    ".about-content, .about-visual, .products"
-);
+    function formatPrice(value) {
+        return new Intl.NumberFormat("en-US").format(value) + " " + SITE.currency[lang];
+    }
 
-revealElements.forEach(element => {
-    element.classList.add("reveal");
-});
+    function categoryName(id) {
+        const c = CATEGORIES.find(cat => cat.id === id);
+        return c ? c[lang] : "";
+    }
 
-const observer = new IntersectionObserver((entries) => {
+    function waLink(message) {
+        return `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(message)}`;
+    }
 
-    entries.forEach(entry => {
+    function updateWhatsAppLinks() {
+        $$(".js-wa-general").forEach(a => { a.href = waLink(t("wa.general")); });
+        $$(".js-instagram").forEach(a => { a.href = `https://instagram.com/${SITE.instagram}`; });
+    }
 
-        if (entry.isIntersecting) {
+    function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+    }
 
-            entry.target.classList.add("active");
+    let toastTimer;
+    function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
 
-            observer.unobserve(entry.target);
+    /* ---------------------------------------------------------
+       OVERLAYS (modals + drawer) — one system for all
+       --------------------------------------------------------- */
 
+    const openStack = [];
+
+    function openOverlay(overlay) {
+        if (openStack.includes(overlay)) return;
+        openStack.push(overlay);
+        overlay.classList.add("active");
+        document.body.classList.add("no-scroll");
+        const focusTarget = overlay.querySelector("input, button, a");
+        if (focusTarget) setTimeout(() => focusTarget.focus({ preventScroll: true }), 50);
+    }
+
+    function closeOverlay(overlay) {
+        const i = openStack.indexOf(overlay);
+        if (i === -1) return;
+        openStack.splice(i, 1);
+        overlay.classList.remove("active");
+        if (!openStack.length) document.body.classList.remove("no-scroll");
+        if (overlay.id === "productModal") currentProduct = null;
+    }
+
+    $$(".overlay").forEach(overlay => {
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay || event.target.closest("[data-close]")) {
+                closeOverlay(overlay);
+            }
+        });
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && openStack.length) {
+            closeOverlay(openStack[openStack.length - 1]);
+        }
+    });
+
+    /* ---------------------------------------------------------
+       HEADER + MOBILE MENU
+       --------------------------------------------------------- */
+
+    const header = $("#siteHeader");
+    const menuToggle = $("#menuToggle");
+
+    function setMenu(open) {
+        header.classList.toggle("menu-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    menuToggle.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+    $$("#mainNav a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+    function onScroll() {
+        header.classList.toggle("scrolled", window.scrollY > 30);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    /* ---------------------------------------------------------
+       SHOP — filters + product grid
+       --------------------------------------------------------- */
+
+    let activeFilter = "all";
+
+    function renderFilters() {
+        const wrap = $("#shopFilters");
+        wrap.innerHTML = "";
+        const usedCategories = CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c.id));
+        const items = [{ id: "all", label: t("shop.all") }]
+            .concat(usedCategories.map(c => ({ id: c.id, label: c[lang] })));
+
+        items.forEach(item => {
+            const btn = el("button", "filter-chip", item.label);
+            btn.type = "button";
+            btn.setAttribute("role", "tab");
+            btn.setAttribute("aria-selected", String(item.id === activeFilter));
+            btn.addEventListener("click", () => setFilter(item.id));
+            wrap.appendChild(btn);
+        });
+    }
+
+    function setFilter(id) {
+        activeFilter = id;
+        renderFilters();
+        renderProducts();
+    }
+
+    function photoBlock(product, className) {
+        const box = el("div", className);
+        if (product.images && product.images.length) {
+            product.images.slice(0, 2).forEach((src, i) => {
+                const img = el("img");
+                img.src = src;
+                img.alt = product.name[lang];
+                img.loading = "lazy";
+                if (product.images.length > 1) img.className = i === 0 ? "slide slide-a" : "slide slide-b";
+                box.appendChild(img);
+            });
+        } else {
+            box.classList.add("no-photo", "cat-" + product.category);
+            box.appendChild(el("span", "no-photo-logo", "ST"));
+            box.appendChild(el("span", "no-photo-text", t("shop.noPhoto")));
+        }
+        return box;
+    }
+
+    function renderProducts() {
+        const grid = $("#productGrid");
+        grid.innerHTML = "";
+
+        const list = PRODUCTS.filter(p => activeFilter === "all" || p.category === activeFilter);
+
+        if (!list.length) {
+            grid.appendChild(el("p", "shop-empty", t("shop.empty")));
+        } else {
+            list.forEach(product => grid.appendChild(productCard(product)));
         }
 
-    });
-
-}, {
-    threshold: 0.2
-});
-
-revealElements.forEach(element => {
-    observer.observe(element);
-});
-
-console.log("SPACE TECH Animation System Activated!");
-
-// SPACE TECH - MOUSE INTERACTION
-
-const isDesktop = window.matchMedia(
-    "(hover: hover) and (pointer: fine)"
-);
-
-if (isDesktop.matches) {
-
-    window.addEventListener("mousemove", (event) => {
-
-        document.documentElement.style.setProperty(
-            "--mouse-x",
-            `${event.clientX}px`
-        );
-
-        document.documentElement.style.setProperty(
-            "--mouse-y",
-            `${event.clientY}px`
-        );
-
-    });
-
-}
-
-console.log("SPACE TECH Interactive Glow Activated!");
-
-/* SPACE TECH - 3D MOUSE TILT */
-
-const visual = document.querySelector(".about-visual");
-
-if (visual && window.matchMedia(
-    "(hover: hover) and (pointer: fine)"
-).matches) {
-
-    visual.addEventListener("mousemove", (event) => {
-
-        const rect = visual.getBoundingClientRect();
-
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        const rotateY = ((x - centerX) / centerX) * 15;
-        const rotateX = ((centerY - y) / centerY) * 15;
-
-        visual.style.transform =
-            `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-
-    });
-
-    visual.addEventListener("mouseleave", () => {
-
-        visual.style.transform = "rotateX(0deg) rotateY(0deg)";
-
-    });
-
-}
-
-console.log("SPACE TECH 3D System Activated!");
-
-/* SPACE TECH - GOLDEN PARTICLE ENGINE */
-
-const canvas = document.querySelector("#particle-canvas");
-const ctx = canvas.getContext("2d");
-
-let particles = [];
-let width = 0;
-let height = 0;
-
-function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    width = window.innerWidth;
-    height = window.innerHeight;
-
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const count = Math.min(
-        90,
-        Math.max(35, Math.floor(width * height / 14000))
-    );
-
-    particles = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 1.8 + 0.5,
-        speedX: (Math.random() - 0.5) * 0.35,
-        speedY: Math.random() * 0.3 + 0.08,
-        alpha: Math.random() * 0.6 + 0.2,
-        phase: Math.random() * Math.PI * 2
-    }));
-}
-
-function animateParticles() {
-    ctx.clearRect(0, 0, width, height);
-
-    particles.forEach(p => {
-
-        p.x += p.speedX;
-        p.y -= p.speedY;
-        p.phase += 0.015;
-
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-
-        const glow = p.alpha *
-            (0.65 + Math.sin(p.phase) * 0.35);
-
-        ctx.beginPath();
-
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-
-        ctx.fillStyle = `rgba(212, 175, 55, ${glow})`;
-
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = "#d4af37";
-
-        ctx.fill();
-
-    });
-
-    ctx.shadowBlur = 0;
-
-    requestAnimationFrame(animateParticles);
-}
-
-resizeCanvas();
-
-window.addEventListener("resize", resizeCanvas);
-
-animateParticles();
-
-console.log("GOLDEN PARTICLE ENGINE ONLINE!");
-
-/* SPACE TECH - 3D PRODUCT INTERACTION */
-
-const productCards = document.querySelectorAll(".product-card");
-
-const desktopMode = window.matchMedia(
-    "(hover: hover) and (pointer: fine)"
-);
-
-if (desktopMode.matches) {
-
-    productCards.forEach(card => {
-
-        card.addEventListener("mousemove", (event) => {
-
-            const rect = card.getBoundingClientRect();
-
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-
-            const rotateY = ((x - centerX) / centerX) * 12;
-            const rotateX = ((centerY - y) / centerY) * 12;
-
-            card.style.transform =
-                `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
-
-            card.style.setProperty("--card-x", `${x}px`);
-            card.style.setProperty("--card-y", `${y}px`);
-
-        });
-
-        card.addEventListener("mouseleave", () => {
-
-            card.style.transform =
-                "rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
-
-        });
-
-    });
-
-}
-
-console.log("SPACE TECH 3D PRODUCT SYSTEM ONLINE!");
-
-/* SPACE TECH - PRODUCT MODAL SYSTEM */
-
-const modal = document.querySelector("#productModal");
-const modalClose = document.querySelector("#modalClose");
-
-const modalTitle = document.querySelector("#modalTitle");
-const modalDescription = document.querySelector("#modalDescription");
-const modalIcon = document.querySelector("#modalIcon");
-
-const productDetails = {
-
-    design: {
-        title: "DESIGN",
-        description: "Explore creative concepts and unique designs. Your imagination is the starting point.",
-    },
-
-    technology: {
-        title: "TECHNOLOGY",
-        description: "Discover innovative technology concepts built to push beyond ordinary limits.",
-    },
-
-    creation: {
-        title: "CREATION",
-        description: "Transform bold ideas into real objects through creativity and modern technology.",
+        // front-page showcase: best sellers and new items first, at most four
+        const rank = p => p.badge === "best" ? 0 : p.badge === "new" ? 1 : 2;
+        const showcase = $("#showcaseGrid");
+        showcase.innerHTML = "";
+        PRODUCTS.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 4)
+            .forEach(product => showcase.appendChild(productCard(product)));
     }
 
-};
+    function productCard(product) {
+            const card = el("article", "product-card");
 
-// OPEN PRODUCT MODAL
+            const photo = photoBlock(product, "product-photo");
+            photo.addEventListener("click", () => openProduct(product.id));
+            card.appendChild(photo);
 
-document.querySelectorAll(".product-open").forEach(button => {
+            if (product.badge) {
+                card.appendChild(el("span", "badge badge-" + product.badge, t("badge." + product.badge)));
+            }
 
-    button.addEventListener("click", (event) => {
+            const info = el("div", "product-info");
+            const meta = el("p", "product-cat", categoryName(product.category));
+            if (product.customizable) {
+                meta.appendChild(el("span", "custom-pill", t("shop.customizable")));
+            }
+            info.appendChild(meta);
+            info.appendChild(el("h3", "", product.name[lang]));
+            info.appendChild(el("p", product.price ? "product-price" : "product-price on-request",
+                product.price ? formatPrice(product.price) : t("shop.onRequest")));
 
+            const actions = el("div", "product-actions");
+            const details = el("button", "btn-outline btn-sm", t("shop.details"));
+            details.type = "button";
+            details.addEventListener("click", () => openProduct(product.id));
+
+            const add = el("button", "btn-gold btn-sm", t("shop.add"));
+            add.type = "button";
+            add.addEventListener("click", () => {
+                // personalised products open the details so the name can be typed
+                if (product.customizable) openProduct(product.id);
+                else addToCart(product.id, "", 1);
+            });
+
+            actions.append(details, add);
+            info.appendChild(actions);
+            card.appendChild(info);
+            return card;
+    }
+
+    $$(".service-link[data-filter]").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+            const wanted = link.dataset.filter;
+            const exists = PRODUCTS.some(p => p.category === wanted);
+            openStore(exists ? wanted : "all");
+        });
+    });
+
+    function openStore(filter) {
+        if (filter) setFilter(filter);
+        setMenu(false);
+        openOverlay($("#storeOverlay"));
+    }
+
+    $$(".js-open-store").forEach(btn => btn.addEventListener("click", () => openStore()));
+
+    /* ---------------------------------------------------------
+       PRODUCT MODAL
+       --------------------------------------------------------- */
+
+    const productModal = $("#productModal");
+    const engraveInput = $("#pmEngraveInput");
+    let currentProduct = null;
+    let currentQty = 1;
+    let currentImage = 0;
+
+    function openProduct(id) {
+        currentProduct = PRODUCTS.find(p => p.id === id);
+        if (!currentProduct) return;
+        currentQty = 1;
+        currentImage = 0;
+        engraveInput.value = "";
+        fillProductModal();
+        openOverlay(productModal);
+    }
+
+    function fillProductModal() {
+        const p = currentProduct;
+
+        // gallery
+        const main = $("#pmMain");
+        const thumbs = $("#pmThumbs");
+        main.innerHTML = "";
+        thumbs.innerHTML = "";
+
+        if (p.images.length) {
+            const img = el("img");
+            img.src = p.images[currentImage];
+            img.alt = p.name[lang];
+            main.appendChild(img);
+
+            if (p.images.length > 1) {
+                p.images.forEach((src, i) => {
+                    const b = el("button", i === currentImage ? "active" : "");
+                    b.type = "button";
+                    const ti = el("img");
+                    ti.src = src;
+                    ti.alt = "";
+                    b.appendChild(ti);
+                    b.addEventListener("click", () => { currentImage = i; fillProductModal(); });
+                    thumbs.appendChild(b);
+                });
+            }
+        } else {
+            main.appendChild(photoBlock(p, "pm-placeholder"));
+        }
+
+        $("#pmCategory").textContent = categoryName(p.category);
+        $("#pmTitle").textContent = p.name[lang];
+        $("#pmPrice").textContent = p.price ? formatPrice(p.price) : t("shop.onRequest");
+        $("#pmPrice").classList.toggle("on-request", !p.price);
+        $("#pmDesc").textContent = p.description[lang] + (p.price ? "" : " — " + t("product.priceNote"));
+
+        $("#pmEngrave").hidden = !p.customizable;
+        $("#pmPreview").className = "engrave-preview mat-" + p.category;
+        updatePreview();
+
+        $("#pmQty").textContent = currentQty;
+        updateOrderNowLink();
+    }
+
+    function updatePreview() {
+        const text = engraveInput.value.trim();
+        const span = $("#pmPreviewText");
+        span.textContent = text || t("product.previewEmpty");
+        span.classList.toggle("is-empty", !text);
+        // shrink long names so they stay on the plate
+        const len = Math.max(text.length, 6);
+        span.style.fontSize = Math.max(16, Math.min(34, 360 / len)) + "px";
+    }
+
+    engraveInput.addEventListener("input", () => { updatePreview(); updateOrderNowLink(); });
+
+    $("#pmQtyMinus").addEventListener("click", () => {
+        currentQty = Math.max(1, currentQty - 1);
+        $("#pmQty").textContent = currentQty;
+        updateOrderNowLink();
+    });
+    $("#pmQtyPlus").addEventListener("click", () => {
+        currentQty = Math.min(99, currentQty + 1);
+        $("#pmQty").textContent = currentQty;
+        updateOrderNowLink();
+    });
+
+    $("#pmAdd").addEventListener("click", () => {
+        if (!currentProduct) return;
+        if (currentProduct.customizable && !engraveInput.value.trim()) {
+            engraveInput.focus();
+            engraveInput.classList.add("shake");
+            setTimeout(() => engraveInput.classList.remove("shake"), 500);
+            return;
+        }
+        addToCart(currentProduct.id, engraveInput.value.trim(), currentQty);
+        closeOverlay(productModal);
+    });
+
+    function updateOrderNowLink() {
+        if (!currentProduct) return;
+        const line = { id: currentProduct.id, text: engraveInput.value.trim(), qty: currentQty };
+        $("#pmOrderNow").href = waLink(buildOrderMessage([line], "", ""));
+    }
+
+    /* ---------------------------------------------------------
+       CART
+       --------------------------------------------------------- */
+
+    let cart = storage.get("st-cart", []).filter(item => PRODUCTS.some(p => p.id === item.id));
+    const cartDrawer = $("#cartDrawer");
+
+    function saveCart() {
+        storage.set("st-cart", cart);
+        renderCart();
+    }
+
+    function addToCart(id, text, qty) {
+        const existing = cart.find(item => item.id === id && item.text === text);
+        if (existing) existing.qty = Math.min(99, existing.qty + qty);
+        else cart.push({ id, text, qty });
+        saveCart();
+        showToast(t("cart.added"));
+        $$(".cart-btn").forEach(btn => {
+            btn.classList.remove("bump");
+            void btn.offsetWidth;
+            btn.classList.add("bump");
+        });
+    }
+
+    function renderCart() {
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        $$(".cart-count").forEach(c => {
+            c.textContent = count;
+            c.classList.toggle("has-items", count > 0);
+        });
+
+        const list = $("#cartItems");
+        list.innerHTML = "";
+        $("#cartFoot").hidden = cart.length === 0;
+
+        if (!cart.length) {
+            const empty = el("div", "cart-empty");
+            empty.appendChild(el("p", "", t("cart.empty")));
+            const browse = el("a", "btn-outline btn-sm", t("cart.browse"));
+            browse.href = "#shop";
+            browse.addEventListener("click", event => {
+                event.preventDefault();
+                closeOverlay(cartDrawer);
+                openStore();
+            });
+            empty.appendChild(browse);
+            list.appendChild(empty);
+            return;
+        }
+
+        cart.forEach((item, index) => {
+            const p = PRODUCTS.find(prod => prod.id === item.id);
+            const row = el("div", "cart-item");
+
+            const thumb = el("div", "cart-thumb");
+            if (p.images.length) {
+                const img = el("img");
+                img.src = p.images[0];
+                img.alt = "";
+                thumb.appendChild(img);
+            } else {
+                thumb.textContent = "ST";
+            }
+
+            const info = el("div", "cart-info");
+            info.appendChild(el("h4", "", p.name[lang]));
+            if (item.text) info.appendChild(el("p", "cart-engrave", t("cart.engrave") + ": " + item.text));
+            info.appendChild(el("p", "cart-price",
+                p.price ? formatPrice(p.price * item.qty) : t("shop.onRequest")));
+
+            const controls = el("div", "cart-controls");
+            const qty = el("div", "qty-control small");
+            const minus = el("button", "", "−");
+            minus.type = "button";
+            minus.setAttribute("aria-label", "-");
+            minus.addEventListener("click", () => {
+                if (item.qty > 1) item.qty--;
+                else cart.splice(index, 1);
+                saveCart();
+            });
+            const plus = el("button", "", "+");
+            plus.type = "button";
+            plus.setAttribute("aria-label", "+");
+            plus.addEventListener("click", () => { item.qty = Math.min(99, item.qty + 1); saveCart(); });
+            qty.append(minus, el("output", "", String(item.qty)), plus);
+
+            const remove = el("button", "cart-remove", t("cart.remove"));
+            remove.type = "button";
+            remove.addEventListener("click", () => { cart.splice(index, 1); saveCart(); });
+
+            controls.append(qty, remove);
+            info.appendChild(controls);
+            row.append(thumb, info);
+            list.appendChild(row);
+        });
+
+        const total = cart.reduce((sum, item) => {
+            const p = PRODUCTS.find(prod => prod.id === item.id);
+            return sum + (p.price ? p.price * item.qty : 0);
+        }, 0);
+        const hasOnRequest = cart.some(item => !PRODUCTS.find(p => p.id === item.id).price);
+
+        $("#cartTotal").textContent = total ? formatPrice(total) : t("shop.onRequest");
+        $("#cartExtra").hidden = !(hasOnRequest && total);
+        updateCartSendLink();
+    }
+
+    function buildOrderMessage(lines, name, area) {
+        const out = [t("wa.greeting"), t("wa.order"), ""];
+        let total = 0;
+        let hasOnRequest = false;
+
+        lines.forEach((item, i) => {
+            const p = PRODUCTS.find(prod => prod.id === item.id);
+            out.push(`${i + 1}) ${p.name[lang]}`);
+            if (item.text) out.push(`   ${t("wa.engrave")}: ${item.text}`);
+            out.push(`   ${t("wa.qty")}: ${item.qty}`);
+            if (p.price) {
+                out.push(`   ${t("wa.price")}: ${formatPrice(p.price * item.qty)}`);
+                total += p.price * item.qty;
+            } else {
+                out.push(`   ${t("wa.price")}: ${t("wa.onRequest")}`);
+                hasOnRequest = true;
+            }
+        });
+
+        if (total) {
+            out.push("");
+            out.push(`${t("wa.total")}: ${formatPrice(total)}${hasOnRequest ? " " + t("cart.plusOnRequest") : ""}`);
+        }
+        if (name || area) out.push("");
+        if (name) out.push(`${t("wa.name")}: ${name}`);
+        if (area) out.push(`${t("wa.area")}: ${area}`);
+        return out.join("\n");
+    }
+
+    function updateCartSendLink() {
+        $("#cartSend").href = waLink(buildOrderMessage(cart, $("#cartName").value.trim(), $("#cartArea").value.trim()));
+    }
+
+    const savedCustomer = storage.get("st-customer", { name: "", area: "" });
+    $("#cartName").value = savedCustomer.name || "";
+    $("#cartArea").value = savedCustomer.area || "";
+    ["#cartName", "#cartArea"].forEach(sel => {
+        $(sel).addEventListener("input", () => {
+            storage.set("st-customer", { name: $("#cartName").value, area: $("#cartArea").value });
+            updateCartSendLink();
+        });
+    });
+
+    $$("#cartBtn, #storeCartBtn").forEach(b => b.addEventListener("click", () => { setMenu(false); openOverlay(cartDrawer); }));
+
+    /* ---------------------------------------------------------
+       CUSTOM REQUEST FORM (Supabase)
+       --------------------------------------------------------- */
+
+    const SUPABASE_URL = "https://uyjumieeqbiwbvmwmawn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fNSkeg8ft85lMfoSsb5xUA_hbOLZhZ8";
+
+    const requestModal = $("#requestModal");
+    const requestForm = $("#requestForm");
+    const requestError = $("#requestError");
+    const requestSubmit = $("#requestSubmit");
+
+    $$(".js-open-request").forEach(btn => btn.addEventListener("click", event => {
         event.preventDefault();
+        requestError.hidden = true;
+        openOverlay(requestModal);
+    }));
 
-        const product = button.dataset.product;
-        const details = productDetails[product];
+    requestForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        requestError.hidden = true;
 
-        if (!details) return;
+        if (!requestForm.checkValidity()) {
+            requestForm.reportValidity();
+            return;
+        }
 
-        const card = button.closest(".product-card");
-        const icon = card.querySelector(".product-icon");
+        requestSubmit.disabled = true;
+        requestSubmit.textContent = t("request.sending");
 
-        modalTitle.textContent = details.title;
-        modalDescription.textContent = details.description;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/customer_requests`, {
+                method: "POST",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({
+                    customer_name: $("#customerName").value.trim(),
+                    customer_contact: $("#customerContact").value.trim(),
+                    request_type: $("#requestType").value,
+                    idea_description: $("#ideaDescription").value.trim()
+                })
+            });
 
-        // Copy the actual animated 3D object
-        modalIcon.innerHTML = icon.innerHTML;
+            if (!res.ok) throw new Error(await res.text());
 
-        modal.classList.add("active");
-        document.body.style.overflow = "hidden";
-
+            requestForm.reset();
+            closeOverlay(requestModal);
+            openOverlay($("#successModal"));
+        } catch (error) {
+            console.error("Request failed:", error);
+            requestError.hidden = false;
+        } finally {
+            requestSubmit.disabled = false;
+            requestSubmit.textContent = t("request.submit");
+        }
     });
 
-});
+    /* ---------------------------------------------------------
+       SCROLL REVEAL
+       --------------------------------------------------------- */
 
-// CLOSE MODAL
-
-function closeProductModal() {
-
-    modal.classList.remove("active");
-    document.body.style.overflow = "";
-
-}
-
-modalClose.addEventListener("click", closeProductModal);
-
-// CLOSE WHEN CLICKING OUTSIDE THE BOX
-
-modal.addEventListener("click", (event) => {
-
-    if (event.target === modal) {
-        closeProductModal();
+    const revealTargets = $$(".section-heading, .service-card, .custom-box, .step, .faq-list, .contact > *");
+    if ("IntersectionObserver" in window) {
+        revealTargets.forEach(t => t.classList.add("reveal"));
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        revealTargets.forEach(t => observer.observe(t));
     }
 
-});
+    /* ---------------------------------------------------------
+       DESKTOP EFFECTS — cursor glow + 3D tilt
+       --------------------------------------------------------- */
 
-// CLOSE WITH ESCAPE KEY
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-document.addEventListener("keydown", (event) => {
+    if (finePointer && !reducedMotion) {
+        window.addEventListener("mousemove", event => {
+            document.documentElement.style.setProperty("--mouse-x", `${event.clientX}px`);
+            document.documentElement.style.setProperty("--mouse-y", `${event.clientY}px`);
+        }, { passive: true });
 
-    if (event.key === "Escape" && modal.classList.contains("active")) {
-        closeProductModal();
+        $$(".service-card, .hero-visual").forEach(card => {
+            card.addEventListener("mousemove", event => {
+                const rect = card.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                const ry = ((x - rect.width / 2) / (rect.width / 2)) * 10;
+                const rx = ((rect.height / 2 - y) / (rect.height / 2)) * 10;
+                card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+                card.style.setProperty("--card-x", `${x}px`);
+                card.style.setProperty("--card-y", `${y}px`);
+            });
+            card.addEventListener("mouseleave", () => { card.style.transform = ""; });
+        });
     }
 
-});
+    /* ---------------------------------------------------------
+       START
+       --------------------------------------------------------- */
 
-console.log("SPACE TECH PRODUCT MODAL ONLINE!");
-
-/* SPACE TECH - REQUEST MODAL SYSTEM */
-
-const requestModal = document.querySelector("#requestModal");
-const requestClose = document.querySelector("#requestClose");
-const requestForm = document.querySelector("#requestForm");
-
-const requestButton = document.querySelector(".modal-action");
-const requestType = document.querySelector("#requestType");
-
-// OPEN REQUEST FORM
-
-requestButton.addEventListener("click", (event) => {
-
-    event.preventDefault();
-
-    // Get the selected product
-    const selectedProduct = modalTitle.textContent.trim();
-
-    // Select its category automatically
-    requestType.value =
-    selectedProduct.charAt(0) + selectedProduct.slice(1).toLowerCase();
-
-    // Close product details
-    modal.classList.remove("active");
-
-    // Open request form
-    requestModal.classList.add("active");
-
-});
-
-// CLOSE REQUEST FORM
-
-function closeRequestModal() {
-
-    requestModal.classList.remove("active");
-    document.body.style.overflow = "";
-
-}
-
-requestClose.addEventListener("click", closeRequestModal);
-
-// CLOSE WHEN CLICKING OUTSIDE
-
-requestModal.addEventListener("click", (event) => {
-
-    if (event.target === requestModal) {
-        closeRequestModal();
-    }
-
-});
-
-// CLOSE WITH ESCAPE
-
-document.addEventListener("keydown", (event) => {
-
-    if (
-        event.key === "Escape" &&
-        requestModal.classList.contains("active")
-    ) {
-        closeRequestModal();
-    }
-
-});
-
-console.log("SPACE TECH REQUEST SYSTEM ONLINE!");
-/* SPACE TECH - SUCCESS MESSAGE */
-
-const successModal = document.querySelector("#successModal");
-const successClose = document.querySelector("#successClose");
-
-const SUPABASE_URL = "https://uyjumieeqbiwbvmwmawn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fNSkeg8ft85lMfoSsb5xUA_hbOLZhZ8";
-
-requestForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  if (!requestForm.reportValidity()) return;
-
-  const submitBtn = requestForm.querySelector(".request-submit");
-  submitBtn.disabled = true;
-
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/customer_requests`, {
-      method: "POST",
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify({
-        customer_name: document.querySelector("#customerName").value,
-        customer_contact: document.querySelector("#customerContact").value,
-        request_type: requestType.value,
-        idea_description: document.querySelector("#ideaDescription").value
-      })
-    });
-
-    if (!res.ok) throw new Error(await res.text());
-
-    requestForm.reset();
-    requestModal.classList.remove("active");
-    successModal.classList.add("active");
-
-  } catch (error) {
-    console.error("Request failed:", error);
-    alert("Something went wrong. Please try again.");
-  } finally {
-    submitBtn.disabled = false;
-  }
-});
-
-function closeSuccessModal() {
-  successModal.classList.remove("active");
-  document.body.style.overflow = "";
-}
-
-successClose.addEventListener("click", closeSuccessModal);
-
-successModal.addEventListener("click", (event) => {
-  if (event.target === successModal) {
-    closeSuccessModal();
-  }
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && successModal.classList.contains("active")) {
-    closeSuccessModal();
-  }
-});
+    applyLanguage();
+})();

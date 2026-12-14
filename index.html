@@ -1,380 +1,375 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPACE TECH | Beyond Imagination</title>
-    <!-- SPACE TECH - LINK PREVIEW -->
-    <meta name="description" content="SPACE TECH - Laser engraving and 3D printing in Baqubah. Custom gifts, names and designs made just for you.">
+    <title>SPACE TECH | نقش ليزر وطباعة ثلاثية الأبعاد</title>
+
+    <!-- SEO + LINK PREVIEW -->
+    <meta name="description" content="SPACE TECH — نقش ليزر وطباعة ثلاثية الأبعاد في بعقوبة. هدايا وأسماء وتصاميم تنصنع خصيصاً إلك. Laser engraving and 3D printing in Baqubah.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="SPACE TECH | Beyond Imagination">
-    <meta property="og:description" content="Laser engraving and 3D printing. Custom gifts, names and designs made just for you.">
+    <meta property="og:title" content="SPACE TECH | نقش ليزر وطباعة ثلاثية الأبعاد">
+    <meta property="og:description" content="هدايا وأسماء وتصاميم تنصنع خصيصاً إلك — Custom gifts, names and designs made just for you.">
     <meta property="og:url" content="https://pastaode-cloud.github.io/space-tech/">
+    <meta property="og:image" content="https://pastaode-cloud.github.io/space-tech/images/pendant.png">
     <meta name="theme-color" content="#050505">
-    <!-- CSS -->
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;800&display=swap">
+
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <canvas id="particle-canvas"></canvas>
+    <canvas id="space-bg" aria-hidden="true"></canvas>
 
-    <header>
-        <h2 class="logo">SPACE<span>TECH</span></h2>
+    <!-- ================= HEADER ================= -->
+    <header class="site-header" id="siteHeader">
+        <a href="#home" class="logo" dir="ltr">SPACE<span>TECH</span></a>
 
-        <nav>
-            <a href="#home">Home</a>
-            <a href="#products">Products</a>
-            <a href="#gallery">Gallery</a>
-            <a href="#process">How We Work</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+        <nav class="main-nav" id="mainNav">
+            <a href="#home" data-i18n="nav.home">الرئيسية</a>
+            <a href="#shop" data-i18n="nav.shop">المتجر</a>
+            <a href="#services" data-i18n="nav.services">خدماتنا</a>
+            <a href="#custom" data-i18n="nav.custom">طلب خاص</a>
+            <a href="#process" data-i18n="nav.process">شلون نشتغل</a>
+            <a href="#faq" data-i18n="nav.faq">الأسئلة</a>
+            <a href="#contact" data-i18n="nav.contact">تواصل</a>
         </nav>
 
-        <button class="menu-btn">Explore</button>
+        <div class="header-actions">
+            <button class="lang-btn" id="langBtn" type="button" data-i18n="nav.lang">EN</button>
+
+            <button class="cart-btn" id="cartBtn" type="button" data-i18n-aria="nav.cart" aria-label="السلة">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+                <span class="cart-count" id="cartCount">0</span>
+            </button>
+
+            <button class="menu-toggle" id="menuToggle" type="button" data-i18n-aria="nav.menu" aria-label="القائمة" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
     </header>
 
     <main>
+        <!-- ================= HERO ================= -->
         <section class="hero" id="home">
             <div class="hero-content">
-                <p class="subtitle">THE FUTURE STARTS HERE</p>
+                <p class="section-tag" data-i18n="hero.tag">نقش ليزر • طباعة ثلاثية الأبعاد</p>
 
-                <h1>BEYOND<br><span>IMAGINATION</span></h1>
+                <h1 data-i18n-html="hero.title">هدايا تنصنع<br><span>إلك أنت</span></h1>
 
-                <p class="description">
-                    We transform creative ideas into extraordinary
-                    products through technology and innovation.
-                </p>
+                <p class="hero-desc" data-i18n="hero.desc">نحوّل الأسماء والشعارات والأفكار إلى قطع حقيقية من الخشب والمعدن والطباعة ثلاثية الأبعاد — بإتقان وتفاصيل دقيقة.</p>
 
-                <a href="#products" class="explore-btn">
-                    DISCOVER OUR WORLD →
-                </a>
+                <div class="hero-actions">
+                    <a href="#shop" class="btn-gold" data-i18n="hero.shop">تسوّق الآن</a>
+                    <button type="button" class="btn-outline js-open-request" data-i18n="hero.custom">اطلب تصميمك الخاص</button>
+                </div>
+
+                <ul class="hero-features">
+                    <li data-i18n="hero.f1">حسب طلبك</li>
+                    <li data-i18n="hero.f2">تفاصيل دقيقة</li>
+                    <li data-i18n="hero.f3">طلب سهل عبر واتساب</li>
+                </ul>
+            </div>
+
+            <div class="hero-visual" aria-hidden="true">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="orbit orbit-three"></div>
+                <div class="hero-emblem">
+                    <span class="emblem-mark" dir="ltr">ST</span>
+                    <span class="emblem-name" dir="ltr">SPACE TECH</span>
+                </div>
             </div>
 
             <div class="hero-glow"></div>
         </section>
 
-<section class="about" id="about">
-
-    <div class="about-content">
-
-        <p class="section-tag">WHO WE ARE</p>
-
-        <h2>INNOVATION HAS<br>
-            <span>NO LIMITS.</span>
-        </h2>
-
-        <p>
-            SPACE TECH is a creative technology project
-            built to transform imagination into reality.
-            We combine design, technology and innovation
-            to create something extraordinary.
-        </p>
-
-        <a href="#contact" class="explore-btn">
-            DISCOVER OUR VISION →
-        </a>
-
-    </div>
-
-    <div class="about-visual">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit-core">ST</div>
-    </div>
-
-</section>
-
-
-     
-<section class="products" id="products">
-
-    <div class="products-heading">
-        <p>OUR UNIVERSE</p>
-        <h2>CREATE WITHOUT LIMITS</h2>
-        <span>Discover a new dimension of creativity.</span>
-    </div>
-
-    <div class="product-grid">
-
-        <div class="product-card">
-            <div class="card-number">01 / COLLECTION</div>
-            <div class="product-icon">
-    <div class="crystal"></div>
-</div>
-            <h3>DESIGN</h3>
-            <p>Where imagination becomes reality.</p>
-            <a href="#" class="product-open" data-product="design">
-    EXPLORE ↗
-</a>
-        </div>
-
-        <div class="product-card">
-            <div class="card-number">02 / COLLECTION</div>
-            
-<div class="product-icon">
-    <div class="energy-ring"></div>
-</div>
-
-            <h3>TECHNOLOGY</h3>
-            <p>Innovation beyond ordinary limits.</p>
-            <a href="#" class="product-open" data-product="technology">
-    EXPLORE ↗
-</a>
-        </div>
-
-        <div class="product-card">
-            <div class="card-number">03 / COLLECTION</div>
-            
-<div class="product-icon">
-    <div class="energy-cube">
-        <div class="cube-face front"></div>
-        <div class="cube-face back"></div>
-        <div class="cube-face right"></div>
-        <div class="cube-face left"></div>
-        <div class="cube-face top"></div>
-        <div class="cube-face bottom"></div>
-    </div>
-</div>
-
-            <h3>CREATION</h3>
-            <p>Turning bold ideas into objects.</p>
-            <a href="#" class="product-open" data-product="creation">
-    EXPLORE ↗
-</a>
-        </div>
-
-    </div>
-
-</section>
-<!-- SPACE TECH - WORKS GALLERY -->
-<section class="gallery" id="gallery">
-
-    <div class="gallery-heading">
-        <p>OUR WORK</p>
-        <h2>CRAFTED IN DETAIL</h2>
-        <span>Laser engraving and 3D printing, made just for you.</span>
-    </div>
-
-    <div class="gallery-grid">
-
-        <!-- PRODUCT 1: RAVEN SKULL PENDANT (two photos, auto slideshow) -->
-        <div class="work-card">
-            <div class="work-photo">
-                <img src="images/pendant.png" alt="Raven Skull Pendant" class="slide slide-a">
-                <img src="images/pendant2.png" alt="Raven Skull Pendant side view" class="slide slide-b">
+        <!-- ================= SERVICES ================= -->
+        <section class="services" id="services">
+            <div class="section-heading">
+                <p class="section-tag" data-i18n="services.tag">شنو نسوي</p>
+                <h2 data-i18n-html="services.title">ثلاث تقنيات، <span>إبداع بلا حدود</span></h2>
             </div>
-            <div class="work-info">
-                <p class="work-tag">3D PRINT</p>
-                <h3>RAVEN SKULL PENDANT</h3>
-                <p class="work-price">5,000 IQD</p>
-                <a href="https://wa.me/9647750401150?text=Hello%20SPACE%20TECH%2C%20I%20want%20to%20order%3A%20Raven%20Skull%20Pendant%20%285%2C000%20IQD%29" target="_blank" rel="noopener" class="work-order">ORDER ↗</a>
+
+            <div class="service-grid">
+                <article class="service-card">
+                    <div class="service-icon"><div class="energy-ring"></div></div>
+                    <h3 data-i18n="services.s1.title">نقش بالليزر</h3>
+                    <p data-i18n="services.s1.text"></p>
+                    <a href="#shop" class="service-link" data-filter="wood" data-i18n="services.s1.link">شوف منتجات الليزر</a>
+                </article>
+
+                <article class="service-card">
+                    <div class="service-icon">
+                        <div class="energy-cube">
+                            <div class="cube-face front"></div>
+                            <div class="cube-face back"></div>
+                            <div class="cube-face right"></div>
+                            <div class="cube-face left"></div>
+                            <div class="cube-face top"></div>
+                            <div class="cube-face bottom"></div>
+                        </div>
+                    </div>
+                    <h3 data-i18n="services.s2.title">طباعة ثلاثية الأبعاد</h3>
+                    <p data-i18n="services.s2.text"></p>
+                    <a href="#shop" class="service-link" data-filter="3d" data-i18n="services.s2.link">شوف منتجات الطباعة</a>
+                </article>
+
+                <article class="service-card">
+                    <div class="service-icon"><div class="crystal"></div></div>
+                    <h3 data-i18n="services.s3.title">تصميم حسب الطلب</h3>
+                    <p data-i18n="services.s3.text"></p>
+                    <button type="button" class="service-link js-open-request" data-i18n="services.s3.link">اطلب تصميمك</button>
+                </article>
             </div>
-        </div>
+        </section>
 
-        <div class="work-card">
-            <div class="work-photo">
-                <span>PHOTO COMING SOON</span>
+        <!-- ================= SHOP ================= -->
+        <section class="shop" id="shop">
+            <div class="section-heading">
+                <p class="section-tag" data-i18n="shop.tag">المتجر</p>
+                <h2 data-i18n="shop.title">منتجاتنا</h2>
+                <p class="section-sub" data-i18n="shop.subtitle"></p>
             </div>
-            <div class="work-info">
-                <p class="work-tag">LASER / METAL</p>
-                <h3>ENGRAVED PEN</h3>
-                <a href="https://wa.me/9647750401150?text=Hello%20SPACE%20TECH%2C%20I%20want%20to%20order%3A%20Engraved%20Pen" target="_blank" rel="noopener" class="work-order">ORDER ↗</a>
+
+            <div class="product-grid" id="showcaseGrid"></div>
+
+            <div class="shop-enter">
+                <button type="button" class="btn-gold js-open-store" data-i18n="shop.enter">ادخل المتجر</button>
+                <p data-i18n="shop.enterSub">تصفّح كل منتجاتنا وفلترها حسب الصنف</p>
             </div>
-        </div>
+        </section>
 
-        <div class="work-card">
-            <div class="work-photo">
-                <span>PHOTO COMING SOON</span>
+        <!-- ================= CUSTOM ORDER ================= -->
+        <section class="custom" id="custom">
+            <div class="custom-box">
+                <div class="custom-text">
+                    <p class="section-tag" data-i18n="custom.tag">طلب خاص</p>
+                    <h2 data-i18n-html="custom.title">عندك فكرة؟ <span>نسويها إلك.</span></h2>
+                    <p data-i18n="custom.text"></p>
+                    <p class="custom-business" data-i18n="custom.business"></p>
+                </div>
+                <div class="custom-actions">
+                    <button type="button" class="btn-gold js-open-request" data-i18n="custom.form">املأ نموذج الطلب</button>
+                    <a href="#" class="btn-outline js-wa-general" target="_blank" rel="noopener" data-i18n="custom.whatsapp">راسلنا على واتساب</a>
+                </div>
             </div>
-            <div class="work-info">
-                <p class="work-tag">LASER / WOOD</p>
-                <h3>WOOD GIFT BOX</h3>
-                <a href="https://wa.me/9647750401150?text=Hello%20SPACE%20TECH%2C%20I%20want%20to%20order%3A%20Wood%20Gift%20Box" target="_blank" rel="noopener" class="work-order">ORDER ↗</a>
+        </section>
+
+        <!-- ================= PROCESS ================= -->
+        <section class="process" id="process">
+            <div class="section-heading">
+                <p class="section-tag" data-i18n="process.tag">شلون نشتغل</p>
+                <h2 data-i18n-html="process.title">من الفكرة <span>للحقيقة</span></h2>
             </div>
-        </div>
 
-        <div class="work-card">
-            <div class="work-photo">
-                <span>PHOTO COMING SOON</span>
+            <div class="process-steps">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <h3 data-i18n="process.s1.title">اختار</h3>
+                    <p data-i18n="process.s1.text"></p>
+                </div>
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <h3 data-i18n="process.s2.title">دز التفاصيل</h3>
+                    <p data-i18n="process.s2.text"></p>
+                </div>
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <h3 data-i18n="process.s3.title">استلم</h3>
+                    <p data-i18n="process.s3.text"></p>
+                </div>
             </div>
-            <div class="work-info">
-                <p class="work-tag">LASER / WOOD</p>
-                <h3>NAME KEYCHAIN</h3>
-                <a href="https://wa.me/9647750401150?text=Hello%20SPACE%20TECH%2C%20I%20want%20to%20order%3A%20Name%20Keychain" target="_blank" rel="noopener" class="work-order">ORDER ↗</a>
+        </section>
+
+        <!-- ================= FAQ ================= -->
+        <section class="faq" id="faq">
+            <div class="section-heading">
+                <p class="section-tag" data-i18n="faq.tag">أسئلة شائعة</p>
+                <h2 data-i18n-html="faq.title">عندك <span>سؤال؟</span></h2>
             </div>
-        </div>
 
-    </div>
+            <div class="faq-list">
+                <details><summary data-i18n="faq.q1"></summary><p data-i18n="faq.a1"></p></details>
+                <details><summary data-i18n="faq.q2"></summary><p data-i18n="faq.a2"></p></details>
+                <details><summary data-i18n="faq.q3"></summary><p data-i18n="faq.a3"></p></details>
+                <details><summary data-i18n="faq.q4"></summary><p data-i18n="faq.a4"></p></details>
+                <details><summary data-i18n="faq.q5"></summary><p data-i18n="faq.a5"></p></details>
+            </div>
+        </section>
 
-</section>
-<!-- SPACE TECH - HOW WE WORK -->
-<section class="process" id="process">
+        <!-- ================= CONTACT ================= -->
+        <section class="contact" id="contact">
+            <p class="section-tag" data-i18n="contact.tag">تواصل ويانا</p>
+            <h2 data-i18n-html="contact.title">خلّي نبني <span>شي مميز.</span></h2>
+            <p class="contact-text" data-i18n="contact.text"></p>
 
-    <div class="process-heading">
-        <p>HOW WE WORK</p>
-        <h2>FROM IDEA<br><span>TO REALITY</span></h2>
-    </div>
-
-    <div class="process-steps">
-
-        <div class="step">
-            <div class="step-number">01</div>
-            <h3>CHOOSE</h3>
-            <p>Pick a product from our gallery, or tell us your own idea.</p>
-        </div>
-
-        <div class="step">
-            <div class="step-number">02</div>
-            <h3>SEND</h3>
-            <p>Send us the name, logo or design you want on WhatsApp.</p>
-        </div>
-
-        <div class="step">
-            <div class="step-number">03</div>
-            <h3>RECEIVE</h3>
-            <p>We craft it with precision and deliver it to you.</p>
-        </div>
-
-    </div>
-
-</section>
+            <div class="contact-links">
+                <a href="#" target="_blank" rel="noopener" class="contact-btn js-wa-general" data-i18n="contact.whatsapp">واتساب</a>
+                <a href="#" target="_blank" rel="noopener" class="contact-btn js-instagram" data-i18n="contact.instagram">انستغرام</a>
+            </div>
+        </section>
     </main>
 
-    <section class="contact" id="contact">
-        <p class="section-tag">GET IN TOUCH</p>
-
-        <h2>LET'S BUILD<br><span>SOMETHING.</span></h2>
-
-        <p class="contact-text">
-            Have an idea? Reach out to us directly and let's make it real.
-        </p>
-
-        <div class="contact-links">
-            <a href="https://wa.me/9647750401150" target="_blank" rel="noopener" class="contact-btn">
-                WHATSAPP ↗
-            </a>
-            <a href="https://instagram.com/k.5gx" target="_blank" rel="noopener" class="contact-btn">
-                INSTAGRAM ↗
-            </a>
-        </div>
-    </section>
-
-    <footer>
-        SPACE TECH © 2026 — BEYOND LIMITS
+    <footer class="site-footer">
+        <p data-i18n="footer.text">SPACE TECH © 2026</p>
     </footer>
 
-<!-- SPACE TECH - PRODUCT MODAL -->
+    <!-- ================= FLOATING WHATSAPP ================= -->
+    <a href="#" class="wa-float js-wa-general" target="_blank" rel="noopener" data-i18n-aria="wa.float" aria-label="واتساب">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.5-.4z"/></svg>
+    </a>
 
-<div class="product-modal" id="productModal">
+    <!-- ================= STORE (all products) ================= -->
+    <div class="overlay store-overlay" id="storeOverlay" role="dialog" aria-modal="true" aria-labelledby="storeTitle">
+        <div class="store">
+            <div class="store-head">
+                <div>
+                    <p class="section-tag" data-i18n="store.tag">SPACE TECH / المتجر</p>
+                    <h2 id="storeTitle" data-i18n="store.title">كل المنتجات</h2>
+                </div>
+                <div class="store-actions">
+                    <button class="cart-btn" id="storeCartBtn" type="button" data-i18n-aria="nav.cart" aria-label="السلة">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+                        <span class="cart-count">0</span>
+                    </button>
+                    <button class="modal-close" type="button" data-close data-i18n-aria="store.close" aria-label="×">×</button>
+                </div>
+            </div>
 
-    <div class="modal-box">
+            <div class="shop-filters" id="shopFilters" role="tablist"></div>
 
-        <button class="modal-close" id="modalClose">×</button>
-
-        <p class="modal-tag">SPACE TECH / COLLECTION</p>
-
-        <div class="modal-icon" id="modalIcon">✧</div>
-
-        <h2 id="modalTitle">PRODUCT TITLE</h2>
-
-        <p id="modalDescription">
-            Discover something beyond imagination.
-        </p>
-
-        <div class="modal-line"></div>
-
-        <p class="modal-status">AVAILABLE FOR CUSTOM DESIGN</p>
-
-        <a href="#contact" class="modal-action">
-            REQUEST DETAILS ↗
-        </a>
-
+            <div class="product-grid" id="productGrid"></div>
+        </div>
     </div>
 
-</div>
+    <!-- ================= PRODUCT MODAL ================= -->
+    <div class="overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+        <div class="modal-box product-modal-box">
+            <button class="modal-close" type="button" data-close aria-label="×">×</button>
 
-<!-- SPACE TECH - REQUEST FORM -->
+            <div class="pm-layout">
+                <div class="pm-gallery">
+                    <div class="pm-main" id="pmMain"></div>
+                    <div class="pm-thumbs" id="pmThumbs"></div>
+                </div>
 
-<div class="request-modal" id="requestModal">
+                <div class="pm-info">
+                    <p class="pm-category" id="pmCategory"></p>
+                    <h2 id="pmTitle"></h2>
+                    <p class="pm-price" id="pmPrice"></p>
+                    <p class="pm-desc" id="pmDesc"></p>
 
-    <div class="request-box">
+                    <div class="pm-engrave" id="pmEngrave">
+                        <label for="pmEngraveInput" data-i18n="product.engraveLabel">النص اللي تريده ينحفر</label>
+                        <input type="text" id="pmEngraveInput" maxlength="40" autocomplete="off" data-i18n-ph="product.engravePh">
+                        <p class="pm-preview-label" data-i18n="product.preview">معاينة تقريبية</p>
+                        <div class="engrave-preview" id="pmPreview"><span id="pmPreviewText"></span></div>
+                    </div>
 
-        <button class="request-close" id="requestClose">×</button>
+                    <div class="pm-qty">
+                        <span data-i18n="product.qty">الكمية</span>
+                        <div class="qty-control">
+                            <button type="button" id="pmQtyMinus" aria-label="-">−</button>
+                            <output id="pmQty">1</output>
+                            <button type="button" id="pmQtyPlus" aria-label="+">+</button>
+                        </div>
+                    </div>
 
-        <p class="request-tag">SPACE TECH / CUSTOM REQUEST</p>
-
-        <h2>LET'S CREATE<br><span>YOUR IDEA.</span></h2>
-
-        <p class="request-description">
-            Tell us what you imagine. Let's make it real.
-        </p>
-
-        <form id="requestForm">
-
-            <label for="customerName">YOUR NAME</label>
-            <input
-                type="text"
-                id="customerName"
-                placeholder="Enter your name"
-                required
-            >
-
-            <label for="customerContact">CONTACT INFORMATION</label>
-            <input
-                type="text"
-                id="customerContact"
-                placeholder="Email or phone number"
-                required
-            >
-
-            <label for="requestType">REQUEST CATEGORY</label>
-            <select id="requestType" required>
-                <option value="">Choose a category</option>
-                <option value="Design">Design</option>
-                <option value="Technology">Technology</option>
-                <option value="Creation">Creation</option>
-                <option value="Custom Project">Custom Project</option>
-            </select>
-
-            <label for="ideaDescription">DESCRIBE YOUR IDEA</label>
-            <textarea
-                id="ideaDescription"
-                placeholder="Describe what you want us to create..."
-                rows="4"
-                required
-            ></textarea>
-
-            <button type="submit" class="request-submit">
-                SUBMIT REQUEST ↗
-            </button>
-
-        </form>
-
+                    <div class="pm-actions">
+                        <button type="button" class="btn-gold" id="pmAdd" data-i18n="product.add">أضف للسلة</button>
+                        <a href="#" class="btn-outline" id="pmOrderNow" target="_blank" rel="noopener" data-i18n="product.orderNow">اطلب هسه عبر واتساب</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-</div>
+    <!-- ================= CART DRAWER ================= -->
+    <div class="overlay drawer-overlay" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+        <aside class="drawer">
+            <div class="drawer-head">
+                <h2 id="cartTitle" data-i18n="cart.title">سلة الطلبات</h2>
+                <button class="modal-close" type="button" data-close aria-label="×">×</button>
+            </div>
 
-<!-- REQUEST SUCCESS MESSAGE -->
+            <div class="drawer-body" id="cartItems"></div>
 
-<div class="success-modal" id="successModal">
-    <div class="success-box">
-        <div class="success-icon">✓</div>
+            <div class="drawer-foot" id="cartFoot">
+                <div class="cart-total">
+                    <span data-i18n="cart.total">المجموع</span>
+                    <strong id="cartTotal">0</strong>
+                </div>
+                <p class="cart-extra" id="cartExtra" data-i18n="cart.plusOnRequest"></p>
 
-        <p class="success-tag">SPACE TECH / SUCCESS</p>
+                <label for="cartName" data-i18n="cart.name">اسمك</label>
+                <input type="text" id="cartName" autocomplete="name" data-i18n-ph="cart.namePh">
 
-        <h2>REQUEST<br><span>RECEIVED!</span></h2>
+                <label for="cartArea" data-i18n="cart.area">المنطقة / العنوان</label>
+                <input type="text" id="cartArea" autocomplete="street-address" data-i18n-ph="cart.areaPh">
 
-        <p>
-            Your request has been recorded successfully.
-            Thank you for choosing SPACE TECH.
-        </p>
-
-        <button id="successClose">
-            CONTINUE EXPLORING
-        </button>
+                <a href="#" class="btn-gold btn-block" id="cartSend" target="_blank" rel="noopener" data-i18n="cart.send">أرسل الطلب عبر واتساب</a>
+                <p class="cart-note" data-i18n="cart.note"></p>
+            </div>
+        </aside>
     </div>
-</div>
 
-    <!-- JavaScript -->
+    <!-- ================= REQUEST FORM ================= -->
+    <div class="overlay" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestTitle">
+        <div class="modal-box request-box">
+            <button class="modal-close" type="button" data-close aria-label="×">×</button>
+
+            <p class="section-tag" data-i18n="request.tag">SPACE TECH / طلب خاص</p>
+            <h2 id="requestTitle" data-i18n-html="request.title">خلّي نصنع<br><span>فكرتك.</span></h2>
+            <p class="request-description" data-i18n="request.desc"></p>
+
+            <form id="requestForm" novalidate>
+                <label for="customerName" data-i18n="request.name">اسمك</label>
+                <input type="text" id="customerName" autocomplete="name" required data-i18n-ph="request.namePh">
+
+                <label for="customerContact" data-i18n="request.contact">رقم الهاتف / الواتساب</label>
+                <input type="tel" id="customerContact" autocomplete="tel" inputmode="tel" dir="ltr" required data-i18n-ph="request.contactPh">
+
+                <label for="requestType" data-i18n="request.type">نوع الطلب</label>
+                <select id="requestType" required>
+                    <option value="" data-i18n="request.typePh">اختار نوع الطلب</option>
+                    <option value="Laser Wood" data-i18n="request.t.wood">نقش على خشب</option>
+                    <option value="Laser Metal" data-i18n="request.t.metal">نقش على معدن</option>
+                    <option value="3D Printing" data-i18n="request.t.3d">طباعة ثلاثية الأبعاد</option>
+                    <option value="Custom Project" data-i18n="request.t.custom">تصميم خاص</option>
+                    <option value="Business Order" data-i18n="request.t.business">طلب شركة / جملة</option>
+                </select>
+
+                <label for="ideaDescription" data-i18n="request.idea">اوصف فكرتك</label>
+                <textarea id="ideaDescription" rows="4" required data-i18n-ph="request.ideaPh"></textarea>
+
+                <p class="form-error" id="requestError" role="alert" hidden data-i18n="request.error"></p>
+
+                <button type="submit" class="btn-gold btn-block" id="requestSubmit" data-i18n="request.submit">أرسل الطلب</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= SUCCESS ================= -->
+    <div class="overlay" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+        <div class="modal-box success-box">
+            <div class="success-icon">✓</div>
+            <p class="section-tag" data-i18n="success.tag">SPACE TECH / تم</p>
+            <h2 id="successTitle" data-i18n-html="success.title">وصلنا<br><span>طلبك!</span></h2>
+            <p data-i18n="success.text"></p>
+            <button type="button" class="btn-gold" data-close data-i18n="success.close">كمّل التصفح</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/products.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/space-bg.js"></script>
 </body>
 </html>
